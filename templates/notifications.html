@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h2 class="text-2xl font-semibold tracking-tight">Notification Log</h2>
+    <p class="text-sm text-gray-500 mt-1">
+      Automated notifications for attendance events
+    </p>
+  </div>
+
+  <a href="/dashboard/ui"
+     class="text-sm text-blue-600 hover:underline">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<!-- NOTIFICATIONS TABLE -->
+<div class="bg-white rounded-xl shadow overflow-hidden">
+
+  <div class="px-6 py-4 border-b">
+    <h3 class="text-lg font-semibold">All Notifications</h3>
+    <p class="text-xs text-gray-500 mt-1">Read-only log of system-generated notifications</p>
+  </div>
+
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600 uppercase text-xs tracking-wide">
+      <tr>
+        <th class="px-6 py-3 text-left">Student</th>
+        <th class="px-6 py-3 text-left">Classroom</th>
+        <th class="px-6 py-3 text-left">Reason</th>
+        <th class="px-6 py-3 text-left">Channel</th>
+        <th class="px-6 py-3 text-left">Status</th>
+        <th class="px-6 py-3 text-left">Time (UTC)</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for n in notifications %}
+      <tr class="border-t hover:bg-gray-50 transition">
+        <td class="px-6 py-4 font-medium text-gray-900">
+          {{ n.student_name }}
+          {% if n.recipient_type == 'parent' %}
+          <span class="ml-1 text-xs text-gray-400">(Parent)</span>
+          {% endif %}
+        </td>
+
+        <td class="px-6 py-4 text-gray-600">
+          {{ n.classroom_name }}
+        </td>
+
+        <td class="px-6 py-4">
+          {% if n.reason == 'ABSENT' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                         bg-red-100 text-red-700">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+              Absent
+            </span>
+          {% elif n.reason == 'OVERRIDE' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                         bg-yellow-100 text-yellow-700">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+              </svg>
+              Override
+            </span>
+          {% else %}
+            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                         bg-gray-100 text-gray-700">
+              {{ n.reason }}
+            </span>
+          {% endif %}
+        </td>
+
+        <td class="px-6 py-4 text-gray-600">
+          {% if n.channel == 'app' %}
+            <span class="inline-flex items-center text-xs">
+              <svg class="w-4 h-4 mr-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+              </svg>
+              App
+            </span>
+          {% elif n.channel == 'email' %}
+            <span class="inline-flex items-center text-xs">
+              <svg class="w-4 h-4 mr-1 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+              </svg>
+              Email
+            </span>
+          {% else %}
+            {{ n.channel | capitalize }}
+          {% endif %}
+        </td>
+
+        <td class="px-6 py-4">
+          {% if n.status == 'sent' %}
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                         bg-green-100 text-green-700">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+              Sent
+            </span>
+          {% else %}
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                         bg-red-100 text-red-700">
+              {{ n.status | capitalize }}
+            </span>
+          {% endif %}
+        </td>
+
+        <td class="px-6 py-4 text-gray-500 text-xs">
+          {{ n.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if not notifications %}
+  <div class="px-6 py-12 text-center text-gray-500">
+    <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+    </svg>
+    <p class="text-sm">No notifications yet.</p>
+    <p class="text-xs text-gray-400 mt-1">Notifications appear automatically when students are marked absent or attendance is overridden.</p>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

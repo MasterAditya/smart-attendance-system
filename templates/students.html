@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-semibold mb-2">
+  Students — {{ classroom.name }}
+</h2>
+<div id="toast"
+     class="hidden fixed top-6 right-6 bg-red-600 text-white px-5 py-4 rounded-lg shadow-xl text-sm z-50 flex items-center gap-3 min-w-[300px] transform transition-all duration-300 translate-x-full opacity-0"
+     style="transition: transform 0.3s ease, opacity 0.3s ease;">
+  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+  </svg>
+  <span id="toastMessage"></span>
+</div>
+
+{% if error %}
+<div class="bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded mb-4">
+  {{ error }}
+</div>
+{% endif %}
+
+<form id="addStudentForm"
+      onsubmit="return false;"
+      class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+
+  <input name="roll_number" placeholder="Roll No"
+         required class="border px-3 py-2 rounded">
+
+  <input name="registration_number" placeholder="Registration No"
+         required class="border px-3 py-2 rounded">
+
+  <input name="name" placeholder="Student Name"
+         required class="border px-3 py-2 rounded">
+
+  <input name="email" placeholder="Email (optional)"
+         class="border px-3 py-2 rounded">
+
+  <button type="submit" class="bg-green-600 text-white rounded px-4 py-2">
+    Add Student
+  </button>
+</form>
+
+<div class="bg-white rounded shadow divide-y">
+  {% for s in students %}
+  <div class="grid grid-cols-5 gap-4 items-center px-6 py-3">
+
+    <div class="font-medium">{{ s.roll_number }}</div>
+    <div class="text-sm text-gray-600">{{ s.registration_number }}</div>
+    <div class="font-semibold col-span-2">{{ s.name }}</div>
+
+    <div class="text-right">
+      <form method="post" action="/classrooms/students/{{ s.id }}/delete">
+        <button class="text-red-600 hover:underline text-sm">
+          Remove
+        </button>
+      </form>
+    </div>
+
+  </div>
+  {% else %}
+  <div class="px-6 py-4 text-gray-500">
+    No students added yet.
+  </div>
+  {% endfor %}
+</div>
+<a href="/classrooms/ui"
+   class="text-blue-600 hover:underline mt-6 inline-block">
+  ← Back to Classrooms
+</a>
+<script>
+const form = document.getElementById("addStudentForm");
+const toast = document.getElementById("toast");
+const toastMessage = document.getElementById("toastMessage");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const formData = new FormData(form);
+  const basePath = window.location.pathname.replace(/\/$/, ''); // remove trailing slash
+  const url = basePath + "/add";
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast(data.error || "Something went wrong");
+      return;
+    }
+
+    // success → reload to show new student
+    form.reset();
+    window.location.reload();
+  } catch (err) {
+    console.error(err);
+    showToast("Network error. Please try again.");
+  }
+});
+
+function showToast(message) {
+  toastMessage.innerText = message;
+  toast.classList.remove("hidden");
+  
+  // Trigger animation
+  requestAnimationFrame(() => {
+    toast.classList.remove("translate-x-full", "opacity-0");
+    toast.classList.add("translate-x-0", "opacity-100");
+  });
+
+  setTimeout(() => {
+    toast.classList.remove("translate-x-0", "opacity-100");
+    toast.classList.add("translate-x-full", "opacity-0");
+    
+    setTimeout(() => {
+      toast.classList.add("hidden");
+    }, 300);
+  }, 4000);
+}
+</script>
+
+{% endblock %}

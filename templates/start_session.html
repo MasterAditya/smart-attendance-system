@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Start Attendance Session{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center">
+
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8">
+
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-900">Start Attendance Session</h2>
+      <p class="text-gray-500 mt-1">Select classroom and attendance mode</p>
+    </div>
+
+    <form method="post" action="/dashboard/session/start" class="space-y-6">
+
+      <!-- Classroom -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Select Classroom
+        </label>
+        <select name="classroom_id"
+                required
+                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50">
+          {% for c in classrooms %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Mode Selection Cards -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-3">Attendance Mode</label>
+        <div class="grid grid-cols-2 gap-4">
+          
+          <!-- Manual Mode -->
+          <label class="relative cursor-pointer">
+            <input type="radio" name="source" value="manual" checked class="peer sr-only">
+            <div class="p-4 border-2 rounded-xl peer-checked:border-blue-500 peer-checked:bg-blue-50 hover:bg-gray-50 transition">
+              <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                </svg>
+              </div>
+              <h3 class="font-semibold text-gray-900">Manual</h3>
+              <p class="text-xs text-gray-500 mt-1">Mark attendance manually</p>
+            </div>
+          </label>
+
+          <!-- AI Mode -->
+          <label class="relative cursor-pointer">
+            <input type="radio" name="source" value="ai" class="peer sr-only">
+            <div class="p-4 border-2 rounded-xl peer-checked:border-purple-500 peer-checked:bg-purple-50 hover:bg-gray-50 transition">
+              <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <h3 class="font-semibold text-gray-900">AI Mode</h3>
+              <p class="text-xs text-gray-500 mt-1">Face recognition</p>
+            </div>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end gap-4 pt-4 border-t">
+        <a href="/dashboard/ui"
+           class="px-5 py-2.5 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition">
+          Cancel
+        </a>
+
+        <button type="submit"
+                class="px-6 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition shadow-lg shadow-blue-500/30">
+          Start Session →
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

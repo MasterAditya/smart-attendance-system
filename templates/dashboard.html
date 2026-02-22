@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER + PRIMARY ACTION -->
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h2 class="text-2xl font-semibold tracking-tight">Faculty Dashboard</h2>
+    <p class="text-sm text-gray-500 mt-1">
+      Overview of attendance integrity and recent activity
+    </p>
+    <div class="flex gap-4 mt-4">
+  <a href="/classrooms/ui"
+     class="flex items-center gap-3 px-6 py-4
+          bg-gradient-to-r from-indigo-600 to-blue-600
+          text-white rounded-xl shadow-lg
+          hover:shadow-xl hover:scale-[1.02]
+          transition-all duration-200">
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       class="w-5 h-5"
+       fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 14l9-5-9-5-9 5 9 5z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 14l6.16-3.422A12.083 12.083 0 0121 20.055L12 23l-9-2.945a12.083 12.083 0 012.84-9.477L12 14z"/>
+  </svg>
+
+  <span class="font-semibold tracking-wide">
+    Academic Management
+  </span>
+  </a>
+</div>
+
+  </div>
+
+  <a href="/dashboard/session/start-ui"
+     class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium
+            hover:bg-blue-700 transition">
+    + Start New Session
+  </a>
+</div>
+
+<!-- KPI CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+  <div class="bg-white p-6 rounded-xl shadow border-l-4 border-blue-500">
+    <h3 class="text-sm font-medium text-gray-500">Total Sessions</h3>
+    <p class="mt-2 text-4xl font-bold text-gray-900">
+      {{ summary.total_sessions }}
+    </p>
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow border-l-4 border-red-500">
+    <h3 class="text-sm font-medium text-gray-500">Flagged Sessions</h3>
+    <p class="mt-2 text-4xl font-bold text-red-600">
+      {{ summary.flagged_sessions }}
+    </p>
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow border-l-4 border-yellow-500">
+    <h3 class="text-sm font-medium text-gray-500">Overrides (7 Days)</h3>
+    <p class="mt-2 text-4xl font-bold text-yellow-600">
+      {{ summary.overrides_last_7_days }}
+    </p>
+  </div>
+
+</div>
+
+<!-- RECENT SESSIONS TABLE -->
+<div class="bg-white rounded-xl shadow overflow-hidden">
+
+  <div class="px-6 py-4 border-b">
+    <h3 class="text-lg font-semibold">Recent Attendance Sessions</h3>
+  </div>
+
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600 uppercase text-xs tracking-wide">
+      <tr>
+        <th class="px-6 py-3 text-left">Class</th>
+        <th class="px-6 py-3 text-left">Date</th>
+        <th class="px-6 py-3 text-left">Source</th>
+        <th class="px-6 py-3 text-left">Integrity</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for s in summary.recent_sessions %}
+      <tr class="border-t hover:bg-gray-50 transition">
+        <td class="px-6 py-4 font-medium text-gray-900">
+          {{ s.class_name }}
+        </td>
+
+        <td class="px-6 py-4 text-gray-600">
+          {{ s.date }}
+        </td>
+
+        <td class="px-6 py-4 text-gray-600 text-xs font-semibold">
+          {% if s.source == 'ai' %}
+            <span class="px-2 py-1 rounded text-xs font-semibold bg-purple-100 text-purple-700">🤖 AI</span>
+          {% else %}
+            <span class="px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-600">✋ MANUAL</span>
+          {% endif %}
+        </td>
+
+        <td class="px-6 py-4">
+          {% if s.integrity_flag %}
+            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                         bg-red-100 text-red-700">
+              FLAGGED
+            </span>
+          {% else %}
+            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                         bg-green-100 text-green-700">
+              CLEAN
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if not summary.recent_sessions %}
+  <div class="px-6 py-8 text-center text-gray-500 text-sm">
+    No attendance sessions recorded yet.
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- AI STATUS -->
+<div class="mt-6 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-200">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div>
+        <h4 class="font-semibold text-purple-900">AI Face Recognition</h4>
+        <p class="text-sm text-purple-600">FaceNet-LPU-v1.0 model ready</p>
+      </div>
+    </div>
+    <span class="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+      <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+      Active
+    </span>
+  </div>
+</div>
+
+{% endblock %}

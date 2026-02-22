@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Classrooms{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-semibold">Classrooms</h1>
+
+    <a href="/dashboard/ui"
+       class="text-sm text-blue-600 hover:underline">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <!-- CREATE CLASSROOM -->
+  <form action="/classrooms/create" method="post"
+        class="bg-white p-6 rounded-lg shadow mb-8">
+
+    <h2 class="text-lg font-semibold mb-4">Create Classroom</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <input name="name" placeholder="Class Name"
+             required class="input">
+      <input name="semester" placeholder="Semester"
+             required class="input">
+      <input name="subject" placeholder="Subject"
+             required class="input">
+      <input name="faculty_name" placeholder="Faculty"
+             required class="input">
+    </div>
+
+    <button class="mt-4 px-4 py-2 bg-blue-600 text-white rounded">
+      Create Classroom
+    </button>
+  </form>
+
+  <!-- CLASSROOM LIST -->
+  <div class="bg-white rounded-lg shadow">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-3 text-left">Name</th>
+          <th class="px-4 py-3 text-left">Semester</th>
+          <th class="px-4 py-3 text-left">Subject</th>
+          <th class="px-4 py-3 text-left">Faculty</th>
+          <th class="px-4 py-3 text-left">Students</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in classrooms %}
+        <tr class="border-t">
+          <td class="px-4 py-3 font-medium">{{ c.name }}</td>
+          <td class="px-4 py-3">{{ c.semester }}</td>
+          <td class="px-4 py-3">{{ c.subject }}</td>
+          <td class="px-4 py-3">{{ c.faculty_name }}</td>
+          <td class="px-4 py-3">
+            <a href="/classrooms/{{ c.id }}/students"
+               class="text-blue-600 hover:underline">
+              Manage
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
